@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+<meta charset="UTF-8">
+<title>扫码支付</title>
+
+<style>
+body {
+    text-align: center;
+    font-family: Arial;
+    margin-top: 120px;
+    background-color: #f5f5f5;
+}
+
+.container {
+    background: white;
+    width: 300px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+}
+
+h2 {
+    margin-bottom: 20px;
+}
+
+button {
+    padding: 15px 40px;
+    font-size: 18px;
+    background-color: #07c160;
+    color: white;
+    border: none;
+    border-radius: 10px;
+}
+
+#status {
+    margin-top: 20px;
+    font-size: 16px;
+    color: #333;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+    <h2>扫码支付</h2>
+    <button onclick="pay()">确认支付</button>
+    <p id="status">等待支付...</p>
+</div>
+
+<script>
+
+// ===== 配置区（必须改） =====
+const CONFIG = {
+    AUTH_INFO: "你的Authorization",
+    PRODUCT_ID: "你的product_id",
+    DEVICE_NAME: "你的device_name",
+    API_URL: "https://iot-api.heclouds.com/thingmodel/set-device-property"
+};
+
+// ===== 支付函数 =====
+function pay(){
+    document.getElementById("status").innerText = "正在支付...";
+
+    fetch(CONFIG.API_URL, {
+        method: "POST",
+        headers: {
+            "Authorization": CONFIG.AUTH_INFO,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            product_id: CONFIG.PRODUCT_ID,
+            device_name: CONFIG.DEVICE_NAME,
+            params: {
+                pay: 1
+            }
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log(data);
+
+        if(data.code === 0){
+            document.getElementById("status").innerText = "支付成功 ✅";
+        }else{
+            document.getElementById("status").innerText = "支付失败 ❌";
+        }
+    })
+    .catch(err => {
+        console.log(err);
+        document.getElementById("status").innerText = "网络错误 ❌";
+    });
+}
+
+</script>
+
+</body>
+</html>
